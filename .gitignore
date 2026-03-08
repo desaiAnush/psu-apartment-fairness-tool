@@ -1,0 +1,23 @@
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
+
+# Data files - rebuild by running scrape_all.py then clean_data.py
+apartment-finder/data/*.db
+apartment-finder/data/*.csv
+apartment-finder/data/geocode_cache.json
+
+# Trained model files - rebuild with model.py
+apartment-finder/models/
+
+# Generated/output files
+apartment-finder/model_diagnostics.png
+apartment-finder/PSU_Apartment_Tool_Documentation.docx
