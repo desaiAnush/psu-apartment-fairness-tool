@@ -1,12 +1,12 @@
 # PSU Apartment Fairness Tool
 
-A tool that tells you if a State College apartment listing is priced fairly, or if the landlord is trying to pull one over on you.
+A tool that tells you if a State College apartment listing is priced fairly, or if the landlord is trying to take advantage of you. 
 
 I built this bc every fall I'd hear the same complaint from friends. Is $900 for a studio near campus normal, or am I getting scammed? Nobody actually knew, since rent data for State College is scattered across four different listing sites and nobody's put it in one place. So I scraped it myself and trained a model on it.
 
 ## How it works
 
-You enter bedrooms, bathrooms, distance to campus, and amenities (parking, laundry, pets, gym), and it predicts what that apartment should rent for based on ~145 real State College listings. If your actual asking rent is way above the prediction, you've got leverage to negotiate or should prob keep looking.
+You enter bedrooms, bathrooms, distance to campus, and amenities (parking, laundry, pets, gym), and it predicts what that apartment should rent for based on ~145 real State College listings. If your actual asking rent is way above the prediction, you know to keep looking for other places. 
 
 Try it: [live demo](#) · [repo](#)
 
@@ -18,7 +18,7 @@ Distance to campus isn't one number. If your classes are at Old Main vs the HUB 
 
 ## Modeling
 
-This is a small, noisy dataset (145 rows, real world listings where stuff like utilities included pricing and roommate specials get baked in), so I didn't trust a single train/test split. I ran 8 models (Linear, Ridge, Lasso, ElasticNet, Random Forest, Gradient Boosting, XGBoost) through 5 fold CV repeated 3 times (`model.py`), and separately tried log transforming rent since it's right skewed (`try_log_transform` in `model.py`). I also hand tuned hyperparameters in `tune_model.py` instead of using GridSearchCV, since with this few rows a full grid search would just overfit to noise.
+This is a small, noisy dataset (145 rows, real world listings where stuff like utilities included pricing and roommate specials get mixed in), so I didn't trust a single train/test split. I ran 8 models (Linear, Ridge, Lasso, ElasticNet, Random Forest, Gradient Boosting, XGBoost) through 5 fold CV repeated 3 times (`model.py`). I also hand tuned hyperparameters in `tune_model.py` instead of using GridSearchCV, since with the few rows a full grid search would just overfit to noise.
 
 Best model lands around **CV R2 of 0.46** and **MAE of ~$198**. That R2 looks low if you're used to Kaggle datasets, but for real rent listings scraped from the wild, two "identical" units can rent $150 apart just bc one includes utilities. I'd be suspicious of anything that claimed way higher without overfitting.
 
@@ -50,4 +50,4 @@ streamlit run app.py
 
 - Refresh the scrape each semester. Prices from a year ago aren't that useful by spring.
 - More listings would help the CV numbers a lot, this dataset is small.
-- Right now "amenities" is just a checklist. Parsing amenities out of free text descriptions would catch more signal.
+
