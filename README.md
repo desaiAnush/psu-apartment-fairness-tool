@@ -1,26 +1,23 @@
 # PSU Apartment Fairness Tool
 
-A tool that tells you if a State College apartment listing is priced fairly, or if the landlord is trying to take advantage of you. 
+A tool that will tell you whether or not an apartment for rent in State College is being priced fairly, or if the landlord is trying to scam you.
 
-I built this bc every fall I'd hear the same complaint from friends. Is $900 for a studio near campus normal, or am I getting scammed? Nobody actually knew, since rent data for State College is scattered across four different listing sites and nobody's put it in one place. So I scraped it myself and trained a model on it.
+Built this because every fall I'd hear the same conversation among students asking each other where they are living off campus and how much they're paying. This is what inspired me to try and make a model to create a tool that can tell someone whether the rent they're going to pay is actually fair. 
 
-## How it works
+How it works
+You provide the number of bedrooms, bathrooms, distance to the campus, and amenities (parking, laundry, pets, gym), and it predicts the rent of that apartment based on ~145 real State College listings. If your actual asking rent is way above the prediction, you know to keep looking for other places.
 
-You enter bedrooms, bathrooms, distance to campus, and amenities (parking, laundry, pets, gym), and it predicts what that apartment should rent for based on ~145 real State College listings. If your actual asking rent is way above the prediction, you know to keep looking for other places. 
+Try it: live demo · repo
 
-Try it: [live demo](#) · [repo](#)
+Where the data came from
+I scraped listings from ApartmentGuide, Apartments.com, Craigslist, and Rent.com (scrapers/), which took a bit of time since there were rate limits, inconsistent HTML and listings that disappeared mid scraping. I ended up with 105 raw listings and after cleaning and geocoding there were 145 usable rows as some listings had multiple unit entries.
 
-## Where the data came from
+Distance to campus is not a uniform metric. If someone's class is near Old Main or HUB or Westgate, "close to campus" means very different things. I geocoded each listing with geopy and found distances to all three locations. The app trains a dedicated model for each location instead of a generic distance metric.
 
-I scraped listings from ApartmentGuide, Apartments.com, Craigslist, and Rent.com (`scrapers/`), which was honestly the most annoying part of this project. Rate limits, inconsistent HTML, listings that disappear mid scrape. Ended up with 105 raw listings, cleaned and geocoded down to 145 usable rows after some listings turned into multiple unit type entries.
+Modeling
+The data collected is small and noisy. Since there are listings where utilities are included and listings where prices are for all roommates, I didn't want to rely on a single train/test split. I performed 8 models (Linear, Ridge, Lasso, ElasticNet, Random Forest, Gradient Boosting, XGBoost) through 5 fold CV with 3 repetitions (model.py). I also manually tuned some hyperparameters in tune_model.py instead of GridSearchCV because the little amount of data would most likely result in overfitting.
 
-Distance to campus isn't one number. If your classes are at Old Main vs the HUB vs Westgate, "close to campus" means something different. So I geocoded every listing with `geopy` and computed distance to all three landmarks, and the app trains a separate model per landmark instead of one generic "distance" feature.
-
-## Modeling
-
-This is a small, noisy dataset (145 rows, real world listings where stuff like utilities included pricing and roommate specials get mixed in), so I didn't trust a single train/test split. I ran 8 models (Linear, Ridge, Lasso, ElasticNet, Random Forest, Gradient Boosting, XGBoost) through 5 fold CV repeated 3 times (`model.py`). I also hand tuned hyperparameters in `tune_model.py` instead of using GridSearchCV, since with the few rows a full grid search would just overfit to noise.
-
-Best model lands around **CV R2 of 0.46** and **MAE of ~$198**. That R2 looks low if you're used to Kaggle datasets, but for real rent listings scraped from the wild, two "identical" units can rent $150 apart just bc one includes utilities. I'd be suspicious of anything that claimed way higher without overfitting.
+The best model comes somewhere around CV $R^2$ of 0.46 and MAE of ~$198. That R2 looks really low if you are used to Kaggle datasets, but in the case of real rent listings scraped from online, "identical" apartments can cost $150 extra just because something like utilities are included. Any model with a ridiculously high R2 is most definitely caused by overfitting.
 
 ## Stack
 
