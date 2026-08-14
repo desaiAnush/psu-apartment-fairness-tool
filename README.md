@@ -9,12 +9,14 @@ You provide the number of bedrooms, bathrooms, distance to the campus, and ameni
 
 Try it: live demo · repo
 
-# Where the data came from
+## Where the data came from
+
 I scraped listings from ApartmentGuide, Apartments.com, Craigslist, and Rent.com (scrapers/), which took a bit of time since there were rate limits, inconsistent HTML and listings that disappeared mid scraping. I ended up with 105 raw listings and after cleaning and geocoding there were 145 usable rows as some listings had multiple unit entries.
 
 Distance to campus is not a uniform metric. If someone's class is near Old Main or HUB or Westgate, "close to campus" means very different things. I geocoded each listing with geopy and found distances to all three locations. The app trains a dedicated model for each location instead of a generic distance metric.
 
-# Modeling
+## Modeling
+
 The data collected is small and noisy. Since there are listings where utilities are included and listings where prices are for all roommates, I didn't want to rely on a single train/test split. I performed 8 models (Linear, Ridge, Lasso, ElasticNet, Random Forest, Gradient Boosting, XGBoost) through 5 fold CV with 3 repetitions (model.py). I also manually tuned some hyperparameters in tune_model.py instead of GridSearchCV because the little amount of data would most likely result in overfitting.
 
 The best model comes somewhere around CV $R^2$ of 0.46 and MAE of ~$198. That R2 looks really low if you are used to Kaggle datasets, but in the case of real rent listings scraped from online, "identical" apartments can cost $150 extra just because something like utilities are included. Any model with a ridiculously high R2 is most definitely caused by overfitting.
