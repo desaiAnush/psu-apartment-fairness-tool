@@ -7,7 +7,6 @@ Built this because every fall I'd hear the same conversation among students aski
 How it works
 You provide the number of bedrooms, bathrooms, distance to the campus, and amenities (parking, laundry, pets, gym), and it predicts the rent of that apartment based on ~145 real State College listings. If your actual asking rent is way above the prediction, you know to keep looking for other places.
 
-Try it: live demo · repo
 
 ## Where the data came from
 
